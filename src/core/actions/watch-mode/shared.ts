@@ -20,7 +20,7 @@ export type WatchActionTileOptions = {
   compact?: boolean;
 };
 
-export type SiteToggleControlKind = "fullscreen" | "mute" | "captions" | "loop";
+export type SiteToggleControlKind = "fullscreen" | "mute" | "captions";
 
 export const MARKER_STYLE_ATTRIBUTE = "data-nav-hint-marker";
 export const MARKER_VARIANT_STYLE_ATTRIBUTE = "data-nav-hint-marker-variant";

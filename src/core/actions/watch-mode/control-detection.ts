@@ -4,7 +4,6 @@ import {
   getControlText,
   isLikelyCaptionsControl,
   isLikelyFullscreenControl,
-  isLikelyLoopControl,
   isLikelyMuteControl
 } from "~/src/core/actions/watch-mode/control-text";
 
@@ -160,16 +159,6 @@ const getControlSelectors = (kind: SiteToggleControlKind): string => {
       "[class*='subtitle' i]",
       "[data-testid*='caption' i]",
       "[data-testid*='subtitle' i]"
-    ].join(", "),
-    loop: [
-      "[aria-label*='loop' i]",
-      "[aria-label*='repeat' i]",
-      "[title*='loop' i]",
-      "[title*='repeat' i]",
-      "[class*='loop' i]",
-      "[class*='repeat' i]",
-      "[data-testid*='loop' i]",
-      "[data-testid*='repeat' i]"
     ].join(", ")
   };
 
@@ -185,11 +174,7 @@ const isLikelyControlForKind = (kind: SiteToggleControlKind, candidate: HTMLElem
     return isLikelyMuteControl(candidate);
   }
 
-  if (kind === "captions") {
-    return isLikelyCaptionsControl(candidate);
-  }
-
-  return isLikelyLoopControl(candidate);
+  return isLikelyCaptionsControl(candidate);
 };
 
 const getDistanceScore = (videoBounds: DOMRect, control: HTMLElement): number => {
@@ -223,9 +208,6 @@ const scoreControlCandidate = (
     score += 16;
   }
   if (kind === "captions" && /\b(cc|caption|captions|subtitle|subtitles)\b/.test(controlText)) {
-    score += 16;
-  }
-  if (kind === "loop" && /\b(loop|repeat)\b/.test(controlText)) {
     score += 16;
   }
 

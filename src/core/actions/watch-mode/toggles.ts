@@ -56,25 +56,9 @@ export const toggleWatchLoopState = (deps: ToggleDeps, options: ToggleOptions = 
   }
 
   deps.showActivationIndicator(video);
-  const wasLooping = video.loop;
-  const siteLoopControl = findSiteToggleControl(video, "loop");
-  if (siteLoopControl) {
-    siteLoopControl.click();
-  } else {
-    video.loop = !video.loop;
-  }
-
-  if (!siteLoopControl && video.loop === wasLooping) {
-    video.loop = !video.loop;
-  }
-
-  const isLooping = siteLoopControl
-    ? video.loop === wasLooping
-      ? !wasLooping
-      : video.loop
-    : video.loop;
+  video.loop = !video.loop;
   if (options.toastOnStateChange) {
-    deps.showToast?.(isLooping ? "Loop on." : "Loop off.");
+    deps.showToast?.(video.loop ? "Loop on." : "Loop off.");
   }
 
   maybeExitWatchMode(options, deps.exitWatchMode);

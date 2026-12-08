@@ -60,15 +60,3 @@ export const isLikelyCaptionsControl = (element: HTMLElement): boolean => {
     label.includes("cc")
   );
 };
-
-export const isLikelyLoopControl = (element: HTMLElement): boolean => {
-  const className = typeof element.className === "string" ? element.className : "";
-  const label = getControlText(element);
-
-  return (
-    className.toLowerCase().includes("loop") ||
-    className.toLowerCase().includes("repeat") ||
-    label.includes("loop") ||
-    label.includes("repeat")
-  );
-};

@@ -215,6 +215,83 @@ describe("watch playback speed lifecycle", () => {
 });
 
 describe("watch mode", () => {
+  test("toggles the current video's loop with w l without following a recommendation", async () => {
+    const fixture = createDomFixture(`
+      <div class="html5-video-player"><video src="/current.mp4"></video></div>
+      <a href="/watch?v=next" title="A Loop Worth Watching">A Loop Worth Watching</a>
+    `);
+
+    try {
+      const { createWatchController } = await import("~/src/core/actions/watch-mode");
+      const { WINDOW_TOAST_KEY } = await import("~/src/core/utils/sonner");
+      const messages: string[] = [];
+      Object.defineProperty(window, WINDOW_TOAST_KEY, {
+        configurable: true,
+        value: { info: (message: string) => messages.push(message) }
+      });
+
+      const video = fixture.root.querySelector("video")!;
+      const link = fixture.root.querySelector("a")!;
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        history.pushState({}, "", link.href);
+      });
+      history.replaceState({}, "", "/watch?v=current");
+
+      let mode: "normal" | "watch" = "normal";
+      const keyState = createKeyState({ getMode: () => mode });
+      keyState.applyHotkeyMappings(parseHotkeyMappingsValue(DEFAULT_HOTKEY_MAPPINGS).mappings, {});
+      const watchController = createWatchController({
+        isWatchMode: () => mode === "watch",
+        setMode: (value) => {
+          mode = value;
+        },
+        getActionSequence: keyState.getActionSequence
+      });
+      const handleKeydown = createNavigationKeydownHandler({
+        onExitTyping: () => {},
+        visualController: { isActive: () => false, exit: () => {} },
+        actions: { "watch-mode": watchController.toggleVideoControls } as never,
+        findMode: {
+          handleFindUIKeydown: () => false,
+          exitFindMode: () => {},
+          isFindInputFocused: () => false,
+          isFindModeActive: () => false,
+          shouldIgnoreKeydownInFindUI: () => false
+        },
+        hintController: {
+          activateMode: () => false,
+          exitHintMode: () => {},
+          handleHintKeydown: () => false,
+          isHintModeActive: () => false
+        },
+        forceNormalMode: {
+          isEnabled: () => false,
+          handleKeydownCapture: () => {}
+        },
+        isScrollAction: () => false,
+        keyState,
+        onConsumeKeydown: () => {},
+        watchController
+      });
+
+      for (const looping of [true, false]) {
+        for (const key of ["w", "l"]) {
+          const event = new window.KeyboardEvent("keydown", { key, cancelable: true });
+          handleKeydown(event);
+          expect(event.defaultPrevented).toBe(true);
+        }
+        expect(window.location.search).toBe("?v=current");
+        expect(video.loop).toBe(looping);
+        expect(mode).toBe("normal");
+      }
+      expect(messages).toEqual(["Loop on.", "Loop off."]);
+    } finally {
+      resetSiteKeybindIgnoreForTests();
+      fixture.cleanup();
+    }
+  });
+
   test("adjusts speed with j/k without scrolling or exiting watch mode", async () => {
     const fixture = createDomFixture("<video id='video'></video>");
 
